@@ -14,7 +14,13 @@
         }
 
         body {
-            background-color: #f9f6f0;
+            /* --- ДОБАВЛЕН ФОНОВЫЙ РИСУНОК --- */
+            background-image: url('background.jpg'); /* Замените на имя вашего фонового файла */
+            background-size: cover; /* Картинка заполняет весь экран */
+            background-position: center; /* Центрируем картинку */
+            background-attachment: fixed; /* Фон не прокручивается при скролле */
+            background-color: #f9f6f0; /* Запасной цвет, если картинка не загрузится */
+            
             color: #333;
             line-height: 1.6;
         }
@@ -30,11 +36,12 @@
 
         /* Шапка */
         header {
-            background-color: #3b5e33;
+            background-color: rgba(59, 94, 51, 0.95); /* Полупрозрачный зеленый */
             color: white;
             padding: 40px 20px;
             text-align: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            backdrop-filter: blur(5px); /* Легкое размытие фона за шапкой */
         }
 
         header h1 {
@@ -52,7 +59,13 @@
         .container {
             max-width: 1100px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 40px 20px;
+            /* Полупрозрачная белая подложка для всего контента, чтобы текст читался на фоне */
+            background-color: rgba(249, 246, 240, 0.92); 
+            border-radius: 16px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
         }
 
         /* Секция с фотографиями */
@@ -68,26 +81,26 @@
             height: 250px;
             object-fit: cover;
             border-radius: 12px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
             transition: transform 0.3s ease, filter 0.3s ease;
-            cursor: pointer; /* Курсор-указатель при наведении */
+            cursor: pointer; 
         }
 
         .gallery img:hover {
             transform: scale(1.03);
-            filter: brightness(0.9); /* Легкое затемнение, чтобы показать кликабельность */
+            filter: brightness(0.9);
         }
 
-        /* Стили для модального окна (лайтбокса) */
+        /* Модальное окно (лайтбокс) */
         .modal {
-            display: none; /* Скрыто по умолчанию */
+            display: none;
             position: fixed;
             z-index: 1000;
             left: 0;
             top: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.8); /* Полупрозрачный черный фон */
+            background-color: rgba(0, 0, 0, 0.85);
             justify-content: center;
             align-items: center;
             opacity: 0;
@@ -112,7 +125,6 @@
             transform: scale(1);
         }
 
-        /* Кнопка закрытия */
         .close {
             position: absolute;
             top: 20px;
@@ -135,7 +147,7 @@
             background-color: white;
             padding: 30px;
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
             margin-bottom: 40px;
         }
 
@@ -224,9 +236,10 @@
         footer {
             text-align: center;
             padding: 20px;
-            color: #777;
+            color: #fff;
             font-size: 0.9rem;
-            margin-top: 20px;
+            background-color: rgba(59, 94, 51, 0.9); /* Полупрозрачный фон для читаемости подвала */
+            backdrop-filter: blur(5px);
         }
 
         /* Адаптивность */
@@ -235,6 +248,7 @@
             .price-list li { flex-direction: column; }
             .price-list .price { margin-top: 5px; }
             .close { top: 10px; right: 20px; font-size: 35px; }
+            .container { padding: 20px 15px; margin-top: 15px; margin-bottom: 15px; }
         }
     </style>
 </head>
@@ -250,11 +264,8 @@
         
         <!-- Галерея с вашими фото -->
         <section class="gallery">
-            <!-- Фото 1: Собака и куры -->
             <img src="photo1.jpg" alt="Собака смотрит на кур" class="lightbox-img">
-            <!-- Фото 2: Гуси в сарае -->
             <img src="photo2.jpg" alt="Гуси в птичнике" class="lightbox-img">
-            <!-- Фото 3: Цыплята в клетках -->
             <img src="photo3.jpg" alt="Цыплята в клетках" class="lightbox-img">
         </section>
 
@@ -314,36 +325,30 @@
 
     <!-- Скрипт для работы модального окна -->
     <script>
-        // Получаем элементы
         const modal = document.getElementById("imageModal");
         const modalImg = document.getElementById("modalImage");
         const images = document.querySelectorAll(".lightbox-img");
         const closeBtn = document.querySelector(".close");
 
-        // Добавляем событие клика на каждую картинку
         images.forEach(img => {
             img.addEventListener("click", function() {
-                modal.classList.add("show"); // Показываем окно
-                modalImg.src = this.src;     // Подставляем картинку
+                modal.classList.add("show");
+                modalImg.src = this.src;
             });
         });
 
-        // Функция закрытия окна
         function closeModal() {
             modal.classList.remove("show");
         }
 
-        // Закрытие при клике на крестик
         closeBtn.addEventListener("click", closeModal);
 
-        // Закрытие при клике на темный фон вокруг картинки
         modal.addEventListener("click", function(e) {
             if (e.target === modal) {
                 closeModal();
             }
         });
 
-        // Закрытие по нажатию клавиши Escape
         document.addEventListener("keydown", function(e) {
             if (e.key === "Escape" && modal.classList.contains("show")) {
                 closeModal();
