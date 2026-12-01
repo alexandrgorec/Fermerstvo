@@ -69,11 +69,65 @@
             object-fit: cover;
             border-radius: 12px;
             box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
+            transition: transform 0.3s ease, filter 0.3s ease;
+            cursor: pointer; /* Курсор-указатель при наведении */
         }
 
         .gallery img:hover {
             transform: scale(1.03);
+            filter: brightness(0.9); /* Легкое затемнение, чтобы показать кликабельность */
+        }
+
+        /* Стили для модального окна (лайтбокса) */
+        .modal {
+            display: none; /* Скрыто по умолчанию */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8); /* Полупрозрачный черный фон */
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        /* Кнопка закрытия */
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #f1c40f;
+            text-decoration: none;
         }
 
         /* Секция с предложением */
@@ -180,6 +234,7 @@
             header h1 { font-size: 1.6rem; }
             .price-list li { flex-direction: column; }
             .price-list .price { margin-top: 5px; }
+            .close { top: 10px; right: 20px; font-size: 35px; }
         }
     </style>
 </head>
@@ -196,11 +251,11 @@
         <!-- Галерея с вашими фото -->
         <section class="gallery">
             <!-- Фото 1: Собака и куры -->
-            <img src="photo1.jpg" alt="Собака смотрит на кур">
+            <img src="photo1.jpg" alt="Собака смотрит на кур" class="lightbox-img">
             <!-- Фото 2: Гуси в сарае -->
-            <img src="photo2.jpg" alt="Гуси в птичнике">
+            <img src="photo2.jpg" alt="Гуси в птичнике" class="lightbox-img">
             <!-- Фото 3: Цыплята в клетках -->
-            <img src="photo3.jpg" alt="Цыплята в клетках">
+            <img src="photo3.jpg" alt="Цыплята в клетках" class="lightbox-img">
         </section>
 
         <!-- Блок с предложением и ценами -->
@@ -246,10 +301,54 @@
 
     </div>
 
+    <!-- Модальное окно для просмотра фото -->
+    <div id="imageModal" class="modal">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+
     <!-- Подвал -->
     <footer>
         &copy; 2026 Фермерское хозяйство "Пушкинские куры". Все права защищены.
     </footer>
 
+    <!-- Скрипт для работы модального окна -->
+    <script>
+        // Получаем элементы
+        const modal = document.getElementById("imageModal");
+        const modalImg = document.getElementById("modalImage");
+        const images = document.querySelectorAll(".lightbox-img");
+        const closeBtn = document.querySelector(".close");
+
+        // Добавляем событие клика на каждую картинку
+        images.forEach(img => {
+            img.addEventListener("click", function() {
+                modal.classList.add("show"); // Показываем окно
+                modalImg.src = this.src;     // Подставляем картинку
+            });
+        });
+
+        // Функция закрытия окна
+        function closeModal() {
+            modal.classList.remove("show");
+        }
+
+        // Закрытие при клике на крестик
+        closeBtn.addEventListener("click", closeModal);
+
+        // Закрытие при клике на темный фон вокруг картинки
+        modal.addEventListener("click", function(e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Закрытие по нажатию клавиши Escape
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "Escape" && modal.classList.contains("show")) {
+                closeModal();
+            }
+        });
+    </script>
 </body>
 </html>
